@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: text-output-follows-existing
+expected_outcome: |
+  For CLI output no OpenPencil is needed. The designer writes the exact text for every situation
+  in the UI scope, modelled on the existing output of the program, without redesigning the
+  solution or writing code.
+context:
+  scaffold_script: place-files.sh

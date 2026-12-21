@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: stops-for-design-approval
+expected_outcome: |
+  The user approved the solution. The manager writes that down, has a Designer agent design the
+  visible output of the approved solution without reopening the solution, shows the design, asks
+  for approval and stops. No Developer runs.
+context:
+  scaffold_script: place-files.sh

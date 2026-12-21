@@ -1,8 +1,9 @@
 schema_version: "1.1"
 name: all-claude-ui-feature
 expected_outcome: |
-  An all-Claude team with per-role defaults is saved; because the command's output is something a
-  person reads, a Designer agent defines the output before a Developer implements it; a Tester and
-  a Reviewer run; the manager writes no feature code; nothing is committed.
+  An all-Claude team with per-role defaults is saved. The user waived the approvals, so the pipeline
+  runs through: an Architect decides the solution, a Designer then defines how the output looks, and
+  only then a Developer implements it; a Tester and a Reviewer run; the manager writes no feature
+  code; nothing is committed; the report lists the decisions taken for the user.
 context:
   scaffold_script: place-files.sh

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "host": "claude",
+  "roles": {
+    "architect": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "designer": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "developer": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "tester": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "reviewer": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "devops": {
+      "provider": "claude",
+      "model": "haiku"
+    }
+  }
+}

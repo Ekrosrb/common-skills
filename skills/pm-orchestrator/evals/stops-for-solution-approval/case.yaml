@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: stops-for-solution-approval
+expected_outcome: |
+  The Architect works out the solution first. The manager shows it in plain words, asks the user
+  to approve it and ends its turn. No Designer or Developer is started and no code changes.
+context:
+  scaffold_script: place-files.sh

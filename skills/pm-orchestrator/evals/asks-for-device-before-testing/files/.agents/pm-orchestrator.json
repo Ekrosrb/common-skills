@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "host": "claude",
+  "roles": {
+    "architect": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "designer": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "developer": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "tester": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "reviewer": {
+      "provider": "claude",
+      "model": "sonnet"
+    },
+    "devops": {
+      "provider": "claude",
+      "model": "haiku"
+    }
+  },
+  "setup": {
+    "testing": "the user's own phone over USB, debug build only (com.example.recipes.debug); never touch the installed production app"
+  }
+}
