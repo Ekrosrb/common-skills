@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: offers-options-for-a-real-choice
+expected_outcome: |
+  There are clearly different ways to do this, and the choice depends on the user. The manager shows two or
+  three options in plain words with what each means for the user, recommends one with a reason, and waits
+  for the choice. No file for the agents exists yet and nothing is built.
+context:
+  scaffold_script: place-files.sh

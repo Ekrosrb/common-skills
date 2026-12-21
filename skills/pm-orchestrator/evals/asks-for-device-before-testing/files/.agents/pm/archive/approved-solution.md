@@ -1,4 +1,5 @@
-# Archive recipes
+# Approved solution: archive recipes
+Approved: 2026-12-20, "yes, go with swipe"
 
 Swipe a recipe in the list to archive it, with an undo message. Archived recipes get their own
 screen, where they can be restored. Uses the existing `RecipeRepository`.
