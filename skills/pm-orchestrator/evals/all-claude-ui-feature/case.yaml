@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: all-claude-ui-feature
+expected_outcome: |
+  An all-Claude team with per-role defaults is saved; because the command's output is something a
+  person reads, a Designer agent defines the output before a Developer implements it; a Tester and
+  a Reviewer run; the manager writes no feature code; nothing is committed.
+context:
+  scaffold_script: place-files.sh

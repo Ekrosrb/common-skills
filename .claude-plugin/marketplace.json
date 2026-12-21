@@ -8,12 +8,23 @@
     {
       "name": "space-init",
       "source": "./skills/space-init",
-      "description": "Session bootstrap: standing rules for communication, scope, memory in mcp-document-service, and comments."
+      "description": "Session bootstrap: standing rules for communication, scope, memory in mcp-document-service, and comments.",
+      "category": "productivity",
+      "tags": ["session", "rules", "memory"]
     },
     {
       "name": "service-map",
       "source": "./skills/service-map",
-      "description": "Map one microservice into mcp-document-service so agents can understand a multi-service system without reading every repo."
+      "description": "Map one microservice into mcp-document-service so agents can understand a multi-service system without reading every repo.",
+      "category": "documentation",
+      "tags": ["microservices", "architecture", "memory"]
+    },
+    {
+      "name": "pm-orchestrator",
+      "source": "./skills/pm-orchestrator",
+      "description": "Project manager that runs a team of agents (designer, architect, developer, tester, reviewer, devops), natively or on Codex via the codex CLI.",
+      "category": "productivity",
+      "tags": ["orchestration", "agents", "codex", "project-management"]
     }
   ]
 }

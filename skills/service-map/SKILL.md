@@ -1,6 +1,11 @@
 ---
 name: "service-map"
 description: 'Map one microservice into mcp-document-service so agents can understand a multi-service system without reading every repo. Each run writes or updates a short service doc (purpose, inbound, outbound, cross-cutting rules, conventions, tests, open GAP questions), keeps one index doc per set of related services with the conventions they share, links docs with PART_OF and DEPENDS_ON, and answers GAP questions that earlier runs left in other services'' docs. Use it whenever the user runs /service-map or asks to map a service, add a repo to the service map, document a microservice for agents, refresh a service''s map entry, or fill service-map gaps, even without the words "service map" when the goal is a cross-service picture stored in the document service. Not for full service documentation, READMEs, AGENTS.md files, or answering one question about how some code works.'
+license: Apache-2.0
+compatibility: Requires the mcp-document-service MCP server and git. Code discovery is written for JVM / Spring services; other stacks work by analogy.
+metadata:
+  author: Ekrosrb
+  repository: https://github.com/Ekrosrb/common-skills
 ---
 
 # service-map
@@ -218,3 +223,16 @@ Follow the session's communication style. In words, no entry ids:
   proof about your own code.
 - Don't copy doc content into memories; the docs are the record. A memory is for what the
   template has no place for, such as a pitfall you hit while analyzing.
+
+## If the context is compacted mid-run
+
+A run's progress lives only in this conversation and the scratch draft. Some clients
+re-attach this file after a compaction (Claude Code does), but not `references/`, the code
+you read or the docs you fetched; the summary only paraphrases them. Before going on:
+
+- Re-read `references/templates.md` and `references/code-discovery.md`.
+- Find where the run stopped from the store, not the summary: `getDocument` the service
+  doc and the index doc and check what this run already wrote. Don't redo a write that is
+  there; finish the steps that are not.
+- Re-read the code for any section you still have to write. A fact remembered only through
+  the summary is not something you saw in code.
