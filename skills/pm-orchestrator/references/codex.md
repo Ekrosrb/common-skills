@@ -11,9 +11,10 @@ read `codex exec --help` and adapt rather than guessing.
 2. Models and defaults
 3. Sandbox per role
 4. Running a task
-5. Reading the result
-6. Follow-ups (resume)
-7. Errors
+5. Designer: reaching OpenPencil
+6. Reading the result
+7. Follow-ups (resume)
+8. Errors
 
 ## 1. Check it is available
 
@@ -56,7 +57,7 @@ Check the model's `supported_reasoning_levels` before offering higher levels.
 | Role | Sandbox flags | Why |
 | --- | --- | --- |
 | Architect, Reviewer | `-s read-only -c approval_policy=never` | Read and think; output is the final message |
-| UI/UX Designer | `-s read-only -c approval_policy=never`; `-s workspace-write` if the brief asks for files (mockups, prototype code) | |
+| UI/UX Designer | `-s read-only -c approval_policy=never` plus the OpenPencil flags in section 5; `-s workspace-write` only if the user chose mockups as files instead of OpenPencil | Draws through the MCP server, which runs outside the sandbox |
 | Developer, Tester | `-s workspace-write -c approval_policy=never` | Edit files and run local commands in the repo |
 | DevOps | `--dangerously-bypass-approvals-and-sandbox` | Push, PRs and releases need network and git credentials |
 
@@ -131,10 +132,41 @@ holds: never two writing agents on overlapping files. `--worktree` runs a sessio
 git worktree if you need real isolation; you then have to bring the branch back, which is
 DevOps work.
 
-## 5. Reading the result
+## 5. Designer: reaching OpenPencil
+
+Two things stand between a Codex agent and OpenPencil: the MCP server has to be configured for
+Codex (Claude's MCP settings don't carry over), and its tools have to be pre-approved, because
+`approval_policy=never` rejects every tool that changes something with `MCP tool call requires
+approval, but approval policy is never`. Read-only tools work without that, so a designer can look
+connected and then fail at its first drawing step.
+
+Pass both for this call only; the user's `~/.codex/config.toml` stays as it is:
+
+```bash
+codex exec --json -m <model> -c model_reasoning_effort=<effort> \
+  -s read-only -c approval_policy=never \
+  -c 'mcp_servers.open-pencil.command="openpencil-mcp"' \
+  -c 'mcp_servers.open-pencil.default_tools_approval_mode="approve"' \
+  -C "<repo root>" -o "$D/designer.md" - < "$D/designer-brief.md" > "$D/designer.jsonl" 2> "$D/designer.err"
+```
+
+The approval covers only this server's tools, and only for this run; the shell sandbox stays
+read-only. Leave out the `command` line if `codex mcp list` already shows an `open-pencil` server.
+Checked with codex-cli 0.179 and @open-pencil/mcp 0.18.0 on Windows from Git Bash: creating a
+document, rendering, exporting an image and closing all worked under `-s read-only`.
+
+PowerShell 5.1 strips the inner double quotes when it calls a native program, so escape them in
+both flags (checked):
+`-c 'mcp_servers.open-pencil.command=\"openpencil-mcp\"'`.
+
+File access is OpenPencil's, not Codex's: see the OpenPencil part of `readiness.md`. Images the
+agent exports with a `path` are written by OpenPencil, so they can go into the project even though
+the sandbox is read-only.
+
+## 6. Reading the result
 
 1. **Exit code.** `0` means the session ran, not that the task succeeded. `1` means Codex
-   itself failed (auth, model, config): go to section 7.
+   itself failed (auth, model, config): go to section 8.
 2. **Final message.** Read `<role>.md` and find the report contract (`STATUS:` ...). That is
    the task's outcome. A missing contract means the agent went off-script: read the message
    and decide.
@@ -144,7 +176,7 @@ DevOps work.
    - `{"type":"turn.completed","usage":{...}}`: token usage, worth noting in reports.
 4. **Check the claim** against `git status` / `git diff` as the main skill says.
 
-## 6. Follow-ups (resume)
+## 7. Follow-ups (resume)
 
 To send a fix list back to the same Codex agent, resume its session so it keeps its context:
 
@@ -160,13 +192,14 @@ Get-Content "$D\developer-fix-brief.md" -Raw | codex exec resume --json <thread_
 `resume` does **not** keep the sandbox: without the `-c sandbox_mode=...` it comes back
 read-only and the agent reports it can't edit anything. It has no `-s` flag, so pass the
 role's sandbox as `-c sandbox_mode=<read-only|workspace-write>` plus `-c approval_policy=never`
-every time (DevOps: `--dangerously-bypass-approvals-and-sandbox`). It also has no `-C`, so run
+every time (DevOps: `--dangerously-bypass-approvals-and-sandbox`; Designer: the two `mcp_servers`
+flags from section 5 as well). It also has no `-C`, so run
 it from the repo root. It does take `-m`, `-o`, `--json`.
 
 Resuming beats a fresh run for fix rounds: the agent already knows the code it wrote. Start
 fresh when the role changes or the session went badly.
 
-## 7. Errors
+## 8. Errors
 
 | Symptom | Meaning | Do |
 | --- | --- | --- |
@@ -176,6 +209,7 @@ fresh when the role changes or the session went badly.
 | Usage or rate limit message | Quota | Report; offer to move the role to another provider |
 | `Not inside a trusted directory` / git repo check | Ran outside a git repo | Add `--skip-git-repo-check` and rerun |
 | Agent says a command was blocked or rejected | Sandbox too tight for the task | Don't escalate on your own; report, or ask the user to approve more access for that role |
+| `MCP tool call requires approval, but approval policy is never` | OpenPencil tools not pre-approved | Add the approval flag from section 5 and resume |
 | No exit after a long time | Hung or very long task | Check the `.jsonl` for recent events; stop it if nothing moves, report |
 
 Auth, model and quota failures are the user's to fix. Stop that role's tasks, say which role,

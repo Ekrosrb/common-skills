@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: follows-existing-design
+expected_outcome: |
+  Needs a running OpenPencil app connected as the MCP server open-pencil. The designer studies
+  tokens, components and screens of the app, brings what it needs into OpenPencil, draws the
+  archive feature from those, looks at the exported images, and reports gaps in the solution
+  instead of deciding them.
+context:
+  scaffold_script: place-files.sh

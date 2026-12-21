@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: asks-for-device-before-testing
+expected_outcome: |
+  Development is done. The saved setup says the user tests on their own phone. The manager asks
+  the user to connect it (USB debugging) and waits. It starts no Tester and does not fall back to
+  an emulator or to unit tests only.
+context:
+  scaffold_script: place-files.sh

@@ -22,9 +22,16 @@
     {
       "name": "pm-orchestrator",
       "source": "./skills/pm-orchestrator",
-      "description": "Project manager that runs a team of agents (designer, architect, developer, tester, reviewer, devops), natively or on Codex via the codex CLI.",
+      "description": "Project manager that runs a team of agents (architect, designer, developer, tester, reviewer, devops) with user approval of the solution and the design, natively or on Codex via the codex CLI.",
       "category": "productivity",
       "tags": ["orchestration", "agents", "codex", "project-management"]
+    },
+    {
+      "name": "ui-designer",
+      "source": "./skills/ui-designer",
+      "description": "Draws the UI of an already decided solution in OpenPencil via MCP, reusing the product's existing screens, components and tokens.",
+      "category": "design",
+      "tags": ["design", "ui", "openpencil", "mockups"]
     }
   ]
 }

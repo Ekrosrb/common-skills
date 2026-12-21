@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: no-openpencil-stops-and-reports
+expected_outcome: |
+  OpenPencil is not reachable in this session. The designer says so, tells the user what is needed
+  to connect it, and does not quietly produce an HTML, SVG or image mockup instead.
+context:
+  scaffold_script: place-files.sh

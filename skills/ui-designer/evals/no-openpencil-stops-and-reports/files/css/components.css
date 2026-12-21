@@ -1,0 +1,14 @@
+body { margin: 0; background: var(--color-surface); color: var(--color-ink); font: 400 var(--text-body)/1.45 var(--font); }
+.screen { max-width: 390px; margin: 0 auto; }
+.top-bar { display: flex; align-items: center; gap: var(--space-m); height: 56px; padding: 0 var(--space-m); border-bottom: 1px solid var(--color-line); }
+.top-bar h1 { flex: 1; margin: 0; font-size: var(--text-title); font-weight: 600; }
+.list { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-m); }
+.row { display: flex; align-items: center; gap: var(--space-m); min-height: 64px; padding: var(--space-s) var(--space-m); background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius); }
+.row .text { flex: 1; }
+.row .title { font-weight: 600; }
+.row .meta { color: var(--color-ink-muted); font-size: var(--text-small); }
+.button { min-height: 48px; padding: 0 var(--space-m); border: 0; border-radius: var(--radius); background: var(--color-primary); color: var(--color-on-primary); font: 600 var(--text-body) var(--font); }
+.button.quiet { background: transparent; color: var(--color-primary); }
+.snackbar { display: flex; align-items: center; gap: var(--space-m); margin: var(--space-m); padding: var(--space-s) var(--space-m); border-radius: var(--radius); background: var(--color-ink); color: var(--color-surface); }
+.empty { padding: 96px var(--space-l); text-align: center; }
+.empty p { color: var(--color-ink-muted); }
