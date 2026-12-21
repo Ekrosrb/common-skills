@@ -1,6 +1,11 @@
 ---
 name: "space-init"
-description: 'Set up the standing rules for a coding session in any project and point to the rule files that hold them: how to communicate (terse, few words), general rules that apply to every task (doing only what the user asked, answering questions without changing anything, never reading dependency sources without permission, preferring dedicated file/search tools and extensions over bash/PowerShell), mcp-document-service as the shared long-term memory and communication layer when it is available (the session still runs without it and warns that memory tools are off), and comment rules that follow the project''s own style first. Takes no arguments and performs no coding work. Use it whenever the user runs /space-init or says "space-init", "space init", "init the session", "set up the session", "start a coding session", "load the session rules", or asks to restore the working conventions after a context compaction. Run it before any other work when asked, and come back to it later in the session to find which rule file covers the task at hand.'
+description: 'Set up the standing rules for a coding session in any project and point to the rule files that hold them: terse communication, doing only what the user asked (questions get answers, no unrequested changes), no reading dependency sources without permission, dedicated file/search tools over bash/PowerShell, mcp-document-service as the shared long-term memory when it is available (the session runs without it and warns), and comments that follow the project''s own style. Takes no arguments and performs no coding work. Use it whenever the user runs /space-init or says "space-init", "space init", "init the session", "set up the session", "start a coding session", "load the session rules", or asks to restore the working conventions after a context compaction. Run it before any other work when asked, and come back to it later in the session to find which rule file covers the task at hand.'
+license: Apache-2.0
+compatibility: Works in any agent that reads Agent Skills. The mcp-document-service MCP server is optional; without it memory is off.
+metadata:
+  author: Ekrosrb
+  repository: https://github.com/Ekrosrb/common-skills
 ---
 
 # space-init
@@ -62,6 +67,13 @@ key, the store has nothing on it yet — expected for a project it has not seen.
 The conversation already holds work in progress, usually as a compaction summary at the
 top. The rules are being reloaded, not the session restarted, so the new-session rule
 above does not apply.
+
+Some clients re-attach this skill's text on their own after a compaction (Claude Code keeps
+the start of each skill invoked in the session). Treat that as a restore too, even if the
+user did not run the skill again. The rule files are not re-attached, and the summary only
+paraphrases them, so run the startup sequence again: it re-reads them from disk. On a
+restore, the step 5 report is only the problems, if any; don't announce that the session is
+ready. Also re-read the current repo's service doc (`references/service-map.md`).
 
 Rebuild the working context: `recall` with the words of the task in progress, then
 `searchMemories` for what it misses, as `references/memory.md` says. Without the store,
