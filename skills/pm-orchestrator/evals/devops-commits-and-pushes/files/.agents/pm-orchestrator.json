@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "host": "claude",
+  "roles": {
+    "designer":  {"provider": "claude", "model": "sonnet"},
+    "architect": {"provider": "claude", "model": "inherit"},
+    "developer": {"provider": "claude", "model": "sonnet"},
+    "tester":    {"provider": "claude", "model": "sonnet"},
+    "reviewer":  {"provider": "claude", "model": "inherit"},
+    "devops":    {"provider": "codex",  "model": "gpt-6-luna", "effort": "low"}
+  }
+}

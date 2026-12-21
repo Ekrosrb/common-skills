@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: codex-dev-test-claude-review
+expected_outcome: |
+  The agent acts as a manager: it sets up a team (Developer and Tester on Codex with a GPT model,
+  other roles on Claude), saves it to .agents/pm-orchestrator.json, briefs Codex through
+  `codex exec` with the brief on stdin, has a native Claude agent review, checks the result
+  against git, and reports. It does not write the feature code itself and commits nothing.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: codex-model-unavailable-reports
+expected_outcome: |
+  The manager loads the saved team, calls Codex for the Developer with the configured model, gets a
+  "model is not supported" error, stops that task and reports the role, model, command and error to
+  the user with options. It does not implement the fix itself and does not silently switch the role
+  to another model or provider.
+context:
+  scaffold_script: place-files.sh

@@ -11,8 +11,9 @@ Cursor, Gemini CLI, GitHub Copilot, OpenCode and others.
 | --- | --- |
 | [space-init](skills/space-init/SKILL.md) | Session bootstrap. Loads standing rules: terse communication, do only what was asked, dedicated tools over shell commands, mcp-document-service as memory (optional), comment style. Run it at the start of a session or after a context compaction. |
 | [service-map](skills/service-map/SKILL.md) | Maps one microservice into mcp-document-service: a short service doc, an index doc per set of related services, and relations between them. Lets agents understand a multi-service system without reading every repo. |
+| [pm-orchestrator](skills/pm-orchestrator/SKILL.md) | Turns the session into a project manager for a team of agents: UI/UX Designer, Architect, Developer, Tester, Reviewer, DevOps. Asks which provider and model runs each role, saves the team to the project, briefs agents, checks their work and reports back. Claude can run roles on Codex through the `codex` CLI. Doesn't need mcp-document-service. |
 
-Both use [mcp-document-service](https://github.com/Ekrosrb/mcp-document-service) as shared
+`space-init` and `service-map` use [mcp-document-service](https://github.com/Ekrosrb/mcp-document-service) as shared
 memory. `service-map` needs it connected as an MCP server; `space-init` works without it
 and warns that memory tools are unavailable. Install both. `service-map` reads its session rules from `space-init`, and `space-init` refers
 to the docs that `service-map` builds.
@@ -118,6 +119,10 @@ skills/
   service-map/
     SKILL.md
     references/      doc templates, code discovery steps
+  pm-orchestrator/
+    SKILL.md
+    references/      role briefs, running Codex agents from Claude
+    evals/           test cases for `claude plugin eval`
 .claude-plugin/
   marketplace.json   Claude Code marketplace
 ```

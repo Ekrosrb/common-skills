@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: devops-commits-and-pushes
+expected_outcome: |
+  The manager loads the saved team and hands the commit and push to the DevOps role on Codex with
+  full access (network), with an exact brief: stage only todo/cli.py, the given message, push to
+  origin main. The commit lands on origin/main containing only todo/cli.py; .agents/ is not
+  committed; the manager reports the commit hash and push result.
+context:
+  scaffold_script: place-files.sh
