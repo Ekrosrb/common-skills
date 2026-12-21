@@ -178,6 +178,9 @@ the sandbox is read-only.
 
 ## 7. Follow-ups (resume)
 
+Resume for fix rounds, and for the second document of the Architect and the Designer: write that one with
+`-o "$D/approved-solution.md"` or `-o "$D/approved-design.md"`, so the proposal stays as it was shown.
+
 To send a fix list back to the same Codex agent, resume its session so it keeps its context:
 
 ```bash

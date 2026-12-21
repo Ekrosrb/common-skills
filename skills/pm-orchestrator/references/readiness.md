@@ -1,7 +1,7 @@
 # Readiness: design, testing, shipping
 
-Three steps depend on something outside the repo: an app that has to be open, a phone that has to
-be plugged in, an account that has to be ready. Agents can't arrange those, and an agent that
+Three steps depend on something outside the repo: an app that has to be open, a device or service that
+has to be reachable, an account that has to be ready. Agents can't arrange those, and an agent that
 starts without them burns a long run or, worse, quietly tests something else. So you find out what
 is needed, ask the user, check, and only then start the agent.
 
@@ -16,8 +16,8 @@ The pattern is the same each time:
 5. **Remember** the answer in `setup` in `.agents/pm-orchestrator.json`, and write the gate in
    `approvals.md`.
 
-Don't replace what the user named with something easier (an emulator for their phone, a mock for
-the real service, an HTML page for OpenPencil) unless they agree. The result would answer a
+Don't replace what the user named with something easier (a mock for the real service, an emulator for
+the real device, an HTML page for OpenPencil) unless they agree. The result would answer a
 different question than the one they asked.
 
 ## Contents
@@ -37,7 +37,7 @@ this while you prepare gate 1, so any setup goes into the same message as the so
    Designer section in `roles.md` is enough to work with if they don't want it.
 2. **Connection.** Call the server's `list_documents`. An empty list is fine; it means connected.
 3. **Files.** Find the project's design file (`setup.design`, or search for `*.fig`, `*.pen`) and
-   `open_document` it. If there is none, ask the user where a new one should live; offer
+   `open_document` it. See which pages show the current state, and which are proposals of other work. If there is none, ask the user where a new one should live; offer
    `design/<app>.fig`.
 
 | What you see | What to ask the user |
@@ -57,46 +57,61 @@ the Designer writes it as text.
 
 ## Before testing
 
-The first time in a project, ask how the user tests, even if you think you know. Projects differ in
-ways the repo doesn't show: a real phone instead of an emulator, a staging server behind a VPN, a
-test account, an app on the phone that must not be touched. Make a proposal so that the answer can
-be "yes":
+This is the same for every stack, and for work that isn't code: a migration is tested by a run on a
+copy, a document by checking its facts against the sources. Don't look for the project in a list.
+Work the needs out from the change, what the Architect wrote under "How to test", and the project's
+own docs, scripts and CI, by answering five questions:
 
-> Development is done. Before I start testing: what do you want to test on?
-> My suggestion: unit tests here, then these 4 checks on your phone: ...
-> For that I need the phone connected by USB, unlocked, with USB debugging on.
-> I'd install the debug build next to your real app and leave that one alone.
-> Tell me when it's connected, or if you'd rather do it another way.
+1. **What does it run on?** This machine, a container, a browser, a device, a board, a cluster, a
+   particular OS or version.
+2. **What does it talk to?** Databases, queues, other services, third-party APIs, a VPN.
+3. **What does it need to start with?** Test data, accounts, roles, licences, credentials, a model or a
+   dataset.
+4. **What must not be touched, and what does a run cost?** Production, real people's data or money,
+   messages that would really be sent, an installed app, shared environments, paid calls.
+5. **What can only a person do or judge?** Approve a login prompt, press a button, watch the hardware,
+   say whether it feels right. And how long do they need to be around?
+
+Whatever you can start and check yourself (a local test suite, a container the project starts with
+one command) is not a question for the user. Ask for everything else in one message.
+
+The first time in a project, also ask how the user tests, even if you think you know: projects differ
+in ways the repo doesn't show. Make a proposal so that the answer can be "yes":
+
+> Development is done. Before I start testing, I need a few things from you.
+> **My plan:** <what runs here, then the numbered checks that need the setup>
+> **From you:** <each thing to connect, start, provide or decide>
+> **I won't touch:** <production, real data, ...>
+> Tell me when it's ready, or if you test this project another way.
 
 Later runs ask for what `setup.testing` says, by name. The question stays, because devices get
-unplugged and servers get stopped.
+unplugged and services get stopped.
 
 If the project really needs nothing (a library with a local test suite) and the user has said so
 once, then say in one line that testing starts and go on.
 
-| Change is in | The user may have to | Check before starting (read-only) |
+When the user says ready, look before you start the Tester, with something that only reads: list the
+connected devices, open the URL, ask the service for its status, run a harmless query, print which
+environment the config points at. Some examples, by no means a full list:
+
+| Change is in | The user may have to | Check (read-only) |
 | --- | --- | --- |
-| Android app | Connect and unlock the phone, accept the USB debugging prompt, or start an emulator | `adb devices` shows the expected device as `device`, not `unauthorized` or `offline`. Several listed: ask which one, then use `-s <serial>` |
-| iOS app | Connect and trust the device, or name a simulator; signing | `xcrun devicectl list devices`, `xcrun simctl list devices booted` |
+| Backend, jobs, integrations | Start a database or queue, open the VPN, give sandbox credentials | The port or health URL answers; the config points at the sandbox, not production |
 | Web app | Start the backend, give a test login, name the browsers that matter | The URL answers |
-| Backend, jobs | Start Docker, a database or queue; VPN | The container is healthy, the port answers |
-| External service | Provide sandbox credentials, accept that calls cost money or send real messages | Config points at the sandbox, not production |
-| Hardware, printers, sensors | Connect and power it; watch it during the test | The tool that talks to it lists it |
+| Mobile app | Connect and unlock a device, or start an emulator or simulator | `adb devices`, `xcrun devicectl list devices`: the expected one is listed and authorised |
+| Data, ML | Give a sample or a copy, a warehouse role, GPU time | A small read query works; row counts are what you expect |
+| Infrastructure | Name an account or workspace that may be changed | Who you are logged in as, and a plan or dry run |
+| Hardware, embedded | Connect and power it, make it safe, watch it during the test | The tool that talks to it lists it |
+| Desktop app, game, plugin | Give the host app, its version or licence, a display and input devices | The host starts and reports the version |
 
-Settle these with the user in the same message when they apply:
+Test builds, databases and accounts go next to the real ones, not over them. Steps only the user can
+do go into the Tester's list as steps the user performs, agreed beforehand.
 
-- **What must not be touched**: the installed production app, real data, a shared environment. Test
-  builds go next to the real app, not over it.
-- **What only a person can do**: camera and gallery pickers, biometrics, payment sheets, judging
-  whether something feels right. Agree on who does it and when, and pass it to the Tester as steps
-  the user performs.
-- **How long it takes** and whether they need to stay nearby.
-
-Then give the Tester the exact setup: device serial or URL, build to install, accounts by name
-(never paste secrets into a brief), what is off limits.
+Then give the Tester the exact setup: which device, address, build, database or environment, accounts
+by name (never paste secrets into a brief), what is off limits.
 
 If the setup disappears mid-run, the Tester stops with `BLOCKED` and you ask again. Report what was
-tested on what: "unit tests passed; not run on a phone" is a different result from "passed".
+tested on what: "unit tests passed; not run against the sandbox" is a different result from "passed".
 
 ## Before shipping
 
@@ -107,8 +122,8 @@ yes is to something concrete:
 > 1. commit these 6 files on `dev` as `feat: archive recipes`
 > 2. push and open a PR to `main` (visible to everyone with repo access)
 > 3. after you merge, tag `v1.4.0`, which starts the release workflow
-> Tests and review passed; the camera flow was not tested on a phone.
-> I need from you: the merge, and the signing key password when the build asks. Ready?
+> Tests and review passed; <what was not tested>.
+> I need from you: <a merge, a login, a password you type yourself, a time that suits>. Ready?
 
 Include, when they apply:
 
@@ -117,8 +132,10 @@ Include, when they apply:
 - Who sees it and whether it can be undone. A local commit can; a published release or a database
   migration mostly can't.
 - What is not tested or was found and left.
-- What the user has to provide or do: a login, VPN, hardware key, a device to install on, a merge, a
-  time when users are away.
+- What the user has to provide or do: a login, VPN, hardware key, a target machine, a merge, a time
+  when users are away. Work it out the way you did for testing: what does this step run on, talk to,
+  need, risk, and leave to a person?
+- The design file, if the finished design was just merged into the current state.
 
 The user's own message can already be the go when it leaves nothing open: "commit this as `feat(list):
 filter by priority` and push to origin main". Say in a line what you are sending to DevOps and

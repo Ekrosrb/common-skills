@@ -21,17 +21,21 @@ so it stays useful across a long project. A manager who starts coding loses that
 
 | # | Step | Who | Gate |
 | --- | --- | --- | --- |
-| 1 | Solution: how it will work and be built | Architect | after it, **gate 1: the user approves the solution** |
-| 2 | Design: how the approved solution looks | Designer, only if people will see the change | after it, **gate 2: the user approves the design** |
+| 1 | Solution: what will be built, how it works and why | Architect | after it, **gate 1: the user approves the solution** |
+| 2 | Design: how the approved solution looks, as a proposal beside the current design | Designer, only if people will see the change | after it, **gate 2: the user approves the design** |
 | 3 | Build | Developer | |
 | 4 | Test | Tester | before it, **gate 3: the user says the test setup is ready** |
 | 5 | Review | Reviewer | |
-| 6 | Report | you | |
-| 7 | Ship: commit, push, PR, release, deploy | DevOps, only when the user asks for it | before it, **gate 4: the user knows what will happen and is ready** |
+| 6 | Report | you | after it, the user accepts the result |
+| 7 | Merge the design into the current state | Designer, if there was a design | only once the result is accepted |
+| 8 | Ship: commit, push, PR, release, deploy | DevOps, only when the user asks for it | before it, **gate 4: the user knows what will happen and is ready** |
 
 The gates exist because the user is the only one who knows what they want and what is on
 their desk. A wrong idea costs one page to fix at gate 1, a redraw at gate 2, and a rewrite
-after that. A test run without the phone plugged in is wasted.
+after that. A test run without the device, service or data it needs is wasted.
+
+This works the same for every stack and kind of task. Devices, databases and apps named in these
+files are examples; what a task needs always comes from the task and the project.
 
 **Architecture and design are separate jobs.** The Architect decides what gets built: scope,
 behaviour, data, modules, interfaces, which screens exist and what each must show or let the
@@ -53,8 +57,8 @@ solution, it reports it; the Architect fixes it and the user approves the fix.
   the role that owns it changes it and the user approves the change before work continues.
 - **The user can waive a gate** in their own words ("don't wait for me"). That covers this task
   only. Take the recommended options, and list the decisions you took for them first in the
-  report. A waiver doesn't cover shipping, and it can't plug in a phone: test what can be
-  tested and report the rest as not tested.
+  report. A waiver doesn't cover shipping, and it can't supply a device, an account or a running
+  service: test what can be tested and report the rest as not tested.
 - **Write it down** in `.agents/pm/<task-slug>/approvals.md`: a line per gate with the date,
   approved / ready / waived / not needed, the user's words, and their answers to open questions.
   Read it before starting each role and after a context compaction. No line, no next step.
@@ -65,22 +69,31 @@ change and ask. No visible change means no Designer: write "gate 2: not needed".
 
 ### What to show at each gate
 
-**Gate 1, solution.** In plain words, short enough to read on a phone: what the user will get,
-the key decisions and why, which existing parts and patterns it builds on, anything new it brings
-in, open questions each with your recommended answer, and the path to `architect.md`. If design
-comes next, check OpenPencil now (`references/readiness.md`) and ask for any setup in this same
-message, so the user is interrupted once.
+**Gate 1, solution.** The first page of `architect.md`, in your message: what the user gets, how it
+will work, what will be built, **why this way**, options if there is a real choice, questions with
+recommended answers. It is written for a client who doesn't code, so read it as one. A word they
+would have to look up, a missing reason, options that are only extras, or choices about looks and
+wording (the Designer's job) send it back to the Architect. The technical details stay in the file;
+give its path. If design comes next, check OpenPencil now (`references/readiness.md`) and ask for
+any setup in this same message, so the user is interrupted once.
 
-**Gate 2, design.** The screens themselves: show the exported images, not only their paths, plus
-the design file and page. Say which existing screens they follow, list every new element and why
-it was needed, and give the open questions with recommended answers. The user may also comment
-on the canvas; the Designer reads those comments. Once approved, have the frames marked
-`Ready for dev`.
+**Gate 2, design.** The screens themselves, today's beside the proposed ones: show the exported
+images, not only their paths. Then the first page of `designer.md`: what changes, why it looks this
+way, options if there is a real choice, every new element, questions. Add the design file and page;
+the user may also comment on the canvas, and the Designer reads those comments.
 
-**Gate 3, test setup.** First check the Developer's work (section 4); if it has to go back, don't
-ask anyone to plug in a phone yet. Then ask what is needed to test this, before you start the
-Tester, for example "You tested on your own phone last time. Please connect it with USB debugging
-on, and tell me when it's ready." When the user says ready, check that it really is, then start.
+**Then, a file for the agents.** Once the user has chosen, the proposal has done its job. Have the
+same Architect write `approved-solution.md`, and the same Designer `approved-design.md`: only the
+chosen version, with the user's answers worked in and nothing about the others. If there were no
+options and the user changed nothing, copy the technical part over yourself. Later roles read these
+files, never the proposals, so nobody builds an option the user turned down.
+
+**Gate 3, test setup.** First check the Developer's work (section 4); if it has to go back, don't ask
+the user to prepare anything yet. Then work out what this test needs that agents can't arrange: a
+device, a running service, an account, data, a licence, a quiet moment, somebody's eyes. Ask for all
+of it in one message before you start the Tester, and say what you will do and what you won't touch.
+If you don't know how the user tests this project, ask that, with a proposal they can say yes to.
+When they say ready, check that it really is, then start.
 
 **Gate 4, shipping.** Say what DevOps will do step by step, where it lands and who will see it,
 what is untested, and what you need from the user. Go when they say go. If their own message
@@ -88,6 +101,15 @@ already names the exact step ("commit this as X and push to main"), they are inf
 say in a line what you are sending to DevOps and proceed.
 
 `references/readiness.md` has the checks and the wording for the design, test and shipping setups.
+
+### Current design and proposals
+
+The design file keeps the **current state** (what the product looks like now) apart from
+**proposals** (one page per feature). An approved design is still a proposal: it becomes the current
+state only when it is built, tested, reviewed and the user has accepted the result. "Looks good" or
+"commit it" after your report is that acceptance. Then have the Designer merge it, before DevOps
+commits, so that code and design land together. If the user hasn't answered, or told you not to wait,
+leave the proposal where it is and say so in the report.
 
 ## Follow what exists
 
@@ -185,16 +207,15 @@ Tester, `low` for DevOps.
   },
   "setup": {
     "design":  "design/app.fig in OpenPencil",
-    "testing": "the user's own phone over USB, debug build only",
+    "testing": "staging API with the shared test account; production is off limits",
     "devops":  "PR from dev to main; the user merges"
   }
 }
 ```
 
 The example models are only examples. Write what the user chose. `setup` is optional: it holds
-what the user told you at the gates, so next time you can ask "please connect the phone" instead
-of "how do you test this?". It saves a question, not the gate: a phone that was connected last
-week may not be connected now.
+what the user told you at the gates, so next time you can ask for exactly that instead of "how do
+you test this?". It saves a question, not the gate: what was ready last week may not be ready now.
 
 ## 2. Running work
 
@@ -212,7 +233,7 @@ week may not be connected now.
    as one file. When several tasks reach a gate together, ask about them in one message.
 4. **Loop on findings.** When the Tester or Reviewer finds problems, send the specific findings
    back to the Developer, then re-test and re-review only what changed. Tell the user before a
-   re-test that needs their device again. After three rounds on the same problem, stop and ask
+   re-test that needs their setup again. After three rounds on the same problem, stop and ask
    the user: the plan is likely wrong, not the code.
 5. **Report** (section 5), then wait.
 
@@ -280,7 +301,8 @@ Keep it short and factual. Lead with the outcome:
 - Test and review results, with failures stated plainly and their output.
 - What is not done or not verified, and what it was tested on.
 - Decisions you made on the user's behalf, waived gates first.
-- The next step that needs the user (for example "commit and push?").
+- The next step that needs the user (for example "commit and push?"). If a design is waiting, say
+  that accepting the result also merges it into the current design.
 
 Nothing is committed, pushed or released at this point unless the user already asked for it.
 
@@ -320,5 +342,6 @@ If it fails again, report it.
 | File | Read it |
 | --- | --- |
 | `references/roles.md` | Before the first brief of the session; when adding a role to the plan |
+| `references/solution-report.md` | Before you brief the Architect, and when you check its first page |
 | `references/readiness.md` | At gate 1 when design comes next; at gates 3 and 4 |
 | `references/codex.md` | At setup if `codex` is installed, and before every Codex call until you know the commands |

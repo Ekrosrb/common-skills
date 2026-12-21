@@ -11,8 +11,8 @@ Cursor, Gemini CLI, GitHub Copilot, OpenCode and others.
 | --- | --- |
 | [space-init](skills/space-init/SKILL.md) | Session bootstrap. Loads standing rules: terse communication, do only what was asked, dedicated tools over shell commands, mcp-document-service as memory (optional), comment style. Run it at the start of a session or after a context compaction. |
 | [service-map](skills/service-map/SKILL.md) | Maps one microservice into mcp-document-service: a short service doc, an index doc per set of related services, and relations between them. Lets agents understand a multi-service system without reading every repo. |
-| [pm-orchestrator](skills/pm-orchestrator/SKILL.md) | Turns the session into a project manager for a team of agents: Architect, UI/UX Designer, Developer, Tester, Reviewer, DevOps. You approve the solution, then the design, before anything is built, and it asks you to get devices or access ready before testing and shipping. Claude can run roles on Codex through the `codex` CLI. Doesn't need mcp-document-service. |
-| [ui-designer](skills/ui-designer/SKILL.md) | Draws the UI of an already decided solution in [OpenPencil](https://github.com/open-pencil/open-pencil) through its MCP server, reusing the product's existing screens, components and tokens. Design only, no architecture or code. Used by the Designer role of `pm-orchestrator`, and works on its own. |
+| [pm-orchestrator](skills/pm-orchestrator/SKILL.md) | Turns the session into a project manager for a team of agents: Architect, UI/UX Designer, Developer, Tester, Reviewer, DevOps. The Architect explains the solution in plain words, with the reasons and, where there is a real choice, options. You approve it, then the design, before anything is built. Before testing and shipping it asks you for whatever that needs, on any stack. Claude can run roles on Codex through the `codex` CLI. Doesn't need mcp-document-service. |
+| [ui-designer](skills/ui-designer/SKILL.md) | Draws the UI of an already decided solution in [OpenPencil](https://github.com/open-pencil/open-pencil) through its MCP server, reusing the product's existing screens, components and tokens. Keeps the current design apart from proposals and merges a proposal once the feature is finished. Design only, no architecture or code. Used by the Designer role of `pm-orchestrator`, and works on its own. |
 
 `space-init` and `service-map` use [mcp-document-service](https://github.com/Ekrosrb/mcp-document-service) as shared
 memory. `service-map` needs it connected as an MCP server; `space-init` works without it
@@ -134,7 +134,7 @@ skills/
     references/      doc templates, code discovery steps
   pm-orchestrator/
     SKILL.md
-    references/      role briefs, readiness checks, running Codex agents from Claude
+    references/      role briefs, the Architect's report format, readiness checks, running Codex agents from Claude
     evals/           test cases for `claude plugin eval`
   ui-designer/
     SKILL.md

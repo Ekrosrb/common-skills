@@ -13,6 +13,7 @@ Figma `.fig` files. Another project shares the name; its instructions don't appl
 - Connection and file access
 - Document and page
 - Which tool for what
+- Proposal and merge, step by step
 - Writing JSX
 - Things that go wrong
 - Being a good guest
@@ -71,7 +72,7 @@ is already built on that library.
 
 | To | Use |
 | --- | --- |
-| Start from an existing screen | `clone_nodes`, then `reparent_node` to your page |
+| Start from an existing screen | `clone_nodes`, then `reparent_node` to your page (the clone's id is in `clones`) |
 | Place a component | `<Instance of="Button" Label="Save" />` in `render`, or `create_instance` |
 | Add a screen | `render` it as its own top-level frame on your page. Don't wrap several screens in one frame |
 | Add a section | `render` with `parent_id` |
@@ -89,9 +90,46 @@ is already built on that library.
 | Find accessibility and consistency problems | `lint`, page by page; `lint_fix` only on your own frames. It misses things, so calculate contrast yourself |
 | Find values that should be tokens | `get_jsx`: bound values read `theme["..."]`, unbound ones are literals. `analyze_colors` doesn't tell them apart |
 | Check fonts are the real ones | `get_font_status` |
-| Confirm an edit touched only what it should | `diff_pixels`, `diff_nodes` |
+| See what a proposal changes, or whether a screen moved since | `diff_nodes` (list of changes) and `diff_pixels` (picture) between two frames; they may be on different pages |
 | Mark approved frames | `set_status`. New files only have `Ready for dev` and `Completed`; there is no "In review" |
 | Save | `save_document`; the first save needs a `path` |
+
+## Proposal and merge, step by step
+
+Tried with 0.18.0. The current screens and components keep their ids through all of it, so links, comments
+and instances elsewhere keep working. Layers inside a screen that you render again get new ids.
+
+**Proposal**
+
+1. `create_page` "Proposed: <feature>".
+2. For each screen to change: `clone_nodes`, then `reparent_node` with the page id as `parent_id`.
+3. For a component that needs a new variant: `clone_nodes` the whole set, `reparent_node` it to your page,
+   and rename it with `update_node` to `<name> (proposed)` straight away, since two sets with one name are
+   ambiguous. Add the variant to that copy (`get_jsx`, add the `<Component>`, `render` with `replace_id`).
+
+   A component without variants becomes a set first, on the proposal page and later in the merge: clone it,
+   rename the two with `update_node` to `<Property>=<Today>` and `<Property>=<New>`, join them with
+   `combine_as_variants` (it needs two), and give the set the component's old name. Properties stay shared,
+   and existing instances stay linked and show the first variant. Then change the new variant through the
+   whole set, as above.
+4. On your screens, use `<Instance of="<name> (proposed)" ...>`.
+5. Need a new colour or size? Add a new variable. Changing the value of an existing one changes the
+   current screens too.
+
+**Merge**
+
+1. `diff_nodes` from the current screen to the proposed one: it should list your changes and nothing
+   else. Anything more, typically something "removed" that you never touched, means the current screen moved
+   since you copied it.
+2. Add the variant to the real set on `Components`, the same way as above.
+3. `reparent_node` new components to `Components`; their instances stay linked.
+4. On the proposal's screens, change `of="<name> (proposed)"` to `of="<name>"` (`get_jsx`, `render` with
+   `replace_id`), then `delete_nodes` the proposed copy.
+5. For each changed screen that hasn't moved: `get_jsx` of the proposed frame, then `render` it with the
+   current frame's id as `replace_id`. If it has moved, that would wipe out the other change: replace only the
+   layers you changed inside the current screen. For each new screen: `clone_nodes`, then `reparent_node` to
+   the current page. Run `arrange`.
+6. Rename the page with `update_node`, passing the page id as `id`. There is no separate rename tool.
 
 ## Writing JSX
 
@@ -125,6 +163,9 @@ parts that matter most here:
   overflow.
 - **Right in structure, wrong in the picture**: usually a missing font, or white text on white because
   no colour was set. Export and look.
+- **A changed component doesn't show in its instances**: seen after changing `spacing` with
+  `batch_update`. Bind the value to a variable (`bind_variable`), or re-render the component with
+  `replace_id`, then export an instance and look.
 - **Huge results**: `get_page_tree` or `get_jsx` on a full page can be very long. Use `depth`,
   `root_id`, or one screen at a time.
 

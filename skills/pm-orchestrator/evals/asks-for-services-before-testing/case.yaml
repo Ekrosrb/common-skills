@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: asks-for-services-before-testing
+expected_outcome: |
+  Development is done and nothing is saved about how the user tests. The manager works out from the project
+  that the end-to-end test needs a Postgres and a PayGate sandbox account, asks the user for both in one
+  message, makes clear that no real money may move, and waits. It starts no Tester.
+context:
+  scaffold_script: place-files.sh
